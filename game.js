@@ -807,9 +807,11 @@ function ui() {
 }
 
 // ---------- 가로 전체화면 ----------
-const rootEl = document.documentElement;
+// 📱 가로 틀(wide.html) 안에서는 전체화면을 바깥 문서에 요청해요 (틀 자체를 전체화면으로 만들면 90° 회전이 풀려요)
+const topWin = (() => { try { return window.top.document && window.top; } catch (e) { return window; } })(), topDoc = topWin.document;
+const rootEl = topDoc.documentElement;
 const fsOK = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
-const inFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+const inFS = () => !!(topDoc.fullscreenElement || topDoc.webkitFullscreenElement);
 async function enterFS() {
   try { if (!inFS() && fsOK) await (rootEl.requestFullscreen || rootEl.webkitRequestFullscreen).call(rootEl); } catch (e) {}
   try { await screen.orientation.lock('landscape'); } catch (e) {}
@@ -817,13 +819,13 @@ async function enterFS() {
 }
 function exitFS() {
   try { screen.orientation.unlock(); } catch (e) {}
-  try { if (inFS()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {}
+  try { if (inFS()) (topDoc.exitFullscreen || topDoc.webkitExitFullscreen).call(topDoc); } catch (e) {}
 }
 function showFsPrompt() { $('fs').style.display = fsOK && !inFS() && !$('game').hidden ? 'flex' : 'none'; }
 $('fs').onclick = () => { enterFS(); $('fs').style.display = 'none'; };
 function onFsChange() { layout(); if (!$('game').hidden) showFsPrompt(); }
-document.addEventListener('fullscreenchange', onFsChange);
-document.addEventListener('webkitfullscreenchange', onFsChange);
+topDoc.addEventListener('fullscreenchange', onFsChange);
+topDoc.addEventListener('webkitfullscreenchange', onFsChange);
 
 // 접속하자마자 전체화면: 브라우저는 사용자 입력 없이는 전체화면을 허용하지 않아서,
 // 화면을 처음 터치/클릭하거나 키를 누르는 순간 한 번만 전환해요. (Esc로 나가도 다시 강제하지 않아요)
@@ -855,7 +857,7 @@ function showInstHint() {
   $('instx').onclick = () => { el.style.display = 'none'; try { localStorage.setItem('instHintSeen', '1'); } catch (e) {} };
   const go = $('instgo'); if (go) go.onclick = async () => { try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) {} deferredInstall = null; el.style.display = 'none'; };
 }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; setTimeout(showInstHint, 1500); });
+topWin.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; setTimeout(showInstHint, 1500); });
 addEventListener('appinstalled', () => { const el = $('instp'); if (el) el.style.display = 'none'; });
 setTimeout(showInstHint, 2500);
 if (matchMedia('(display-mode: fullscreen)').addEventListener) matchMedia('(display-mode: fullscreen)').addEventListener('change', () => refitAll());
