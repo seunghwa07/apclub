@@ -527,7 +527,7 @@ function renderRoom() {
     tb.innerHTML = st.team ? '<i>👥</i><span>팀전 켜짐</span>' : '<i>👤</i><span>팀전 꺼짐</span>'; tb.onclick = () => { if (canT) sendMsg({ type: 'teamon', on: !st.team }); }; }
   $('ptitle').textContent = team ? '팀 구성' : '참가자';
   $('pcount').textContent = `${cnt} / ${league ? 10 : 6}`;
-  $('psub').textContent = nm3 === 'custom' ? '🎛️ 커스텀 · 피해 · 체력 · 이동력 · 충전 속도에 포인트(35)를 나눠 주고, 속성(불 · 물 · 전기 …)과 궁극기를 직접 골라요 · 속성은 일반 포탄이 40% 확률로, 궁극기는 반드시 상태 효과를 걸어요 · 일반 포탄으로 피해를 주고받으면 궁극기가 충전돼요 · 처치하면 체력 +30, 궁극기 +50 · 체력은 직접 정해요(기본 ' + FAUG.CX.HP_BASE + ') · 🎆 에픽 · 전설 증강으로 다른 포탄을 장전해 쏠 수 있어요 · 마지막 1명이 승리해요' : nm3 === 'brawl' ? '🥊 난전 · 20개 특성 중 하나를 골라요 · 일반 포탄으로 피해를 주고받으면 궁극기가 충전돼요 (궁극기 피해로는 충전되지 않아요) · 처치하면 체력 +30, 궁극기 +50 · 마지막 1명이 승리해요' : nm3 === 'glitch' ? '⚠️ 개인전 규칙 + 시스템 오류 · 모두 기본 탱크로 시작해요 · 매 차례 무작위 탄 5개가 나오고, 그중 2개를 골라 융합해서 그 한 발만 쏴요 · 비행이 특별한 탄(레이저·범퍼·분열·집속·관통·유도·스나이퍼)이 궤도를 맡고, 다른 탄은 착탄할 때 효과가 함께 터져요 · 예) 레이저 + 냉각 = 반사되다 맞은 자리가 얼어요 · 집속 + 유도 = 유도탄이 여러 발 · 체력 300 · 증강 수치 폭주 + 버그 효과 · 4차례마다 맵이 지지직거리며 다른 맵으로 바뀌어요' : nm3 === 'cosmic' ? '🌌 개인전 규칙 + 우주 · 중력이 낮아 포탄이 높이 오래 떠요 · 2차례마다 우주 이벤트: 🕳️ 블랙홀(포탄이 중심으로 휘고, 한가운데에 닿으면 삼켜져요) · ☄️ 운석 낙하 · 🌟 초신성(붉은 원이 2차례 뒤 폭발하고, 그 자리에 방사선이 2차례 남아요)' : nm3 === 'ap' ? '⚡ 개인전 규칙 + 행동력 · 매 차례 행동력이 3씩 차요 (최대 6, 쓰지 않은 만큼 다음 차례로 넘어가요) · 🛞 이동 1: 연료 한 통 · 🎯 사격 2: 행동력이 2 이상 남아 있으면 같은 차례에 또 쏠 수 있어요 · 🔧 수리 2: 체력 +10 (차례당 1번) · ⏭ 차례 끝내기로 행동력을 아껴 두고 다음 차례에 두세 번 몰아 쏘세요!' : nm3 === 'disaster' ? '🌋 개인전 규칙 + 3차례마다 자연재해가 일어나요 · 🌪️ 맵 한가운데 토네이도(안의 탱크는 떠올라 못 움직이고, 지나가는 포탄은 바람 따라 위로 빨려 올라가요) · 🌍 지진(땅 모양이 크게 바뀌고 모두 피해) · 🌋 화산 분출(용암이 비탈을 따라 흘러내려 굳고, 용암탄이 쏟아져요) · ☄️ 유성우 · 🌊 해일(물이 휩쓸고 지나가며 탱크가 옆으로 미끄러지고, 파인 땅에 물이 고여요 · 물속에서 쏘면 50% 불발) · 재해도 잘 이용해 보세요! · 🛡️ 재해 피해를 줄여주는 재해 전용 증강도 나와요' : nm3 === 'bomb' ? '💣 포탄은 피해가 없어요 · 폭탄을 든 사람이 다른 탱크를 맞히면 폭탄이 그 탱크에게 넘어가요 · 폭탄을 든 사람이 못 맞힐 때마다 심지가 하나씩 타요(처음 3) · 넘겨도 심지는 그대로 이어져서, 다 타는 순간 들고 있던 사람이 폭발해서 탈락! · 탈락한 사람이 마지막에 쏜 탄과 가장 가까운 탱크가 폭탄을 이어받아요 · 마지막까지 남으면 승리' : nm3 === 'squad' ? '🎴 시작하면 탱크를 2~3개 편성해요 (맨 앞 탱크로 시작) · 탱크가 파괴되면 남은 탱크 중 하나를 골라 체력을 가득 채우고 이어 싸워요 · 증강은 공통 증강만 이어지고 전용 증강은 사라져요 · 모든 탱크가 파괴되면 탈락, 마지막까지 남으면 승리' : nm3 === 'mirror' ? '🪞 2명 전용 · 둘 다 같은 탱크(경기마다 랜덤)로 시작해요 · 증강은 같은 후보 카드를 번갈아 한 장씩 가져가요 (후공이 먼저 고르고, 체력 보상 땐 체력이 낮은 쪽이 먼저)' : nm3 === 'banpick' ? '🚫 2명 전용 · 세트마다 상대가 쓸 탱크 하나를 몰래 금지 → 공개 → 남은 탱크 중에서 선택 · 쓴 탱크는 다음 세트에 못 써요 · 먼저 3세트를 이기면 승리' : nm3 === 'zero' ? '💀 모두 체력 1 · 어떤 포탄이든 한 방만 맞으면 파괴 · 체력·방어 증강은 나오지 않아요 · 플라즈마·에코·레일건·유도탄 탱크는 쓸 수 없어요 · 마지막까지 살아남으면 승리' : nm3 === 'bull' ? '🏹 모두 똑같은 맵·거리·바람에서 목표물을 한 발씩 쏴요 · 3라운드 동안 목표물에서 떨어진 거리를 더해서 합계가 가장 짧은 사람이 우승! · 못 맞히면 벌점 거리가 더해져요' : nm3 === 'bo3' ? '🏅 개인전을 여러 세트 해요 · 이기면 1세트 승리 · 먼저 3세트를 이긴 사람이 최종 승리' : chaos ? '🃏 2턴마다 모두 증강을 골라요 · 선택지에 저주가 섞이고, 가끔은 전부 저주! · 마지막까지 살아남으면 승리' : tour ? '목표 맞추기로 대진 결정 · 1:1로 이기면 다음 라운드 · 상위 시드는 부전승(3명은 1등 · 5~6명은 8강 면제)' : team ? '아군에게는 피해가 없고, 상대 팀이 전멸하면 승리해요' : fixm === 'laser' ? '각자 싸워요 · 모두 레이저 탱크 · 레이저가 벽에 10번 튕겨요 · 한 방 맞으면 즉사 · 마지막까지 살아남은 1명이 승리해요' : escm ? '각자 싸워요 · 모두 쏠 때마다 포탄 종류가 무작위로 바뀌어요 · 마지막까지 살아남은 1명이 승리해요' : solo ? 'AI들과 싸워서 마지막까지 살아남으면 승리해요 · AI 카드에서 난이도와 탱크를 바꿔요' : '각자 싸워서 마지막까지 살아남은 1명이 승리해요';
+  $('psub').textContent = nm3 === 'custom' ? '🎛️ 커스텀 · 피해 · 체력 · 이동력 · 충전 속도에 포인트(35)를 나눠 주고, 속성(불 · 물 · 전기 …)과 궁극기를 직접 골라요 · 속성은 일반 포탄이 40% 확률로, 궁극기는 반드시 상태 효과를 걸어요 · 일반 포탄으로 피해를 주고받으면 궁극기가 충전돼요 · 처치하면 체력 +30, 궁극기 +50 · 체력은 직접 정해요(기본 ' + FAUG.CX.HP_BASE + ') · 🎆 에픽 · 전설 증강으로 다른 포탄을 장전해 쏠 수 있어요 · 마지막 1명이 승리해요' : nm3 === 'brawl' ? '🥊 난전 · 20개 특성 중 하나를 골라요 · 일반 포탄으로 피해를 주고받으면 궁극기가 충전돼요 (궁극기 피해로는 충전되지 않아요) · 처치하면 체력 +30, 궁극기 +50 · 마지막 1명이 승리해요' : nm3 === 'glitch' ? '⚠️ 개인전 규칙 + 시스템 오류 · 모두 기본 탱크로 시작해요 · 매 차례 무작위 탄 5개가 나오고, 그중 2개를 골라 융합해서 그 한 발만 쏴요 · 비행이 특별한 탄(레이저·범퍼·분열·집속·관통·유도·스나이퍼)이 궤도를 맡고, 다른 탄은 착탄할 때 효과가 함께 터져요 · 예) 레이저 + 냉각 = 반사되다 맞은 자리가 얼어요 · 집속 + 유도 = 유도탄이 여러 발 · 체력 200 (챌린지 리그 150) · 증강 수치 폭주 + 버그 효과 · 4차례마다 맵이 지지직거리며 다른 맵으로 바뀌어요' : nm3 === 'cosmic' ? '🌌 개인전 규칙 + 우주 · 중력이 낮아 포탄이 높이 오래 떠요 · 2차례마다 우주 이벤트: 🕳️ 블랙홀(포탄이 중심으로 휘고, 한가운데에 닿으면 삼켜져요) · ☄️ 운석 낙하 · 🌟 초신성(붉은 원이 2차례 뒤 폭발하고, 그 자리에 방사선이 2차례 남아요)' : nm3 === 'ap' ? '⚡ 개인전 규칙 + 행동력 · 매 차례 행동력이 3씩 차요 (최대 6, 쓰지 않은 만큼 다음 차례로 넘어가요) · 🛞 이동 1: 연료 한 통 · 🎯 사격 2: 행동력이 2 이상 남아 있으면 같은 차례에 또 쏠 수 있어요 · 🔧 수리 2: 체력 +10 (차례당 1번) · ⏭ 차례 끝내기로 행동력을 아껴 두고 다음 차례에 두세 번 몰아 쏘세요!' : nm3 === 'disaster' ? '🌋 개인전 규칙 + 3차례마다 자연재해가 일어나요 · 🌪️ 맵 한가운데 토네이도(안의 탱크는 떠올라 못 움직이고, 지나가는 포탄은 바람 따라 위로 빨려 올라가요) · 🌍 지진(땅 모양이 크게 바뀌고 모두 피해) · 🌋 화산 분출(용암이 비탈을 따라 흘러내려 굳고, 용암탄이 쏟아져요) · ☄️ 유성우 · 🌊 해일(물이 휩쓸고 지나가며 탱크가 옆으로 미끄러지고, 파인 땅에 물이 고여요 · 물속에서 쏘면 50% 불발) · 재해도 잘 이용해 보세요! · 🛡️ 재해 피해를 줄여주는 재해 전용 증강도 나와요' : nm3 === 'bomb' ? '💣 포탄은 피해가 없어요 · 폭탄을 든 사람이 다른 탱크를 맞히면 폭탄이 그 탱크에게 넘어가요 · 폭탄을 든 사람이 못 맞힐 때마다 심지가 하나씩 타요(처음 3) · 넘겨도 심지는 그대로 이어져서, 다 타는 순간 들고 있던 사람이 폭발해서 탈락! · 탈락한 사람이 마지막에 쏜 탄과 가장 가까운 탱크가 폭탄을 이어받아요 · 마지막까지 남으면 승리' : nm3 === 'squad' ? '🎴 시작하면 탱크를 2~3개 편성해요 (맨 앞 탱크로 시작) · 탱크가 파괴되면 남은 탱크 중 하나를 골라 체력을 가득 채우고 이어 싸워요 · 증강은 공통 증강만 이어지고 전용 증강은 사라져요 · 모든 탱크가 파괴되면 탈락, 마지막까지 남으면 승리' : nm3 === 'mirror' ? '🪞 2명 전용 · 둘 다 같은 탱크(경기마다 랜덤)로 시작해요 · 증강은 같은 후보 카드를 번갈아 한 장씩 가져가요 (후공이 먼저 고르고, 체력 보상 땐 체력이 낮은 쪽이 먼저)' : nm3 === 'banpick' ? '🚫 2명 전용 · 세트마다 상대가 쓸 탱크 하나를 몰래 금지 → 공개 → 남은 탱크 중에서 선택 · 쓴 탱크는 다음 세트에 못 써요 · 먼저 3세트를 이기면 승리' : nm3 === 'zero' ? '💀 모두 체력 1 · 어떤 포탄이든 한 방만 맞으면 파괴 · 체력·방어 증강은 나오지 않아요 · 플라즈마·에코·레일건·유도탄 탱크는 쓸 수 없어요 · 마지막까지 살아남으면 승리' : nm3 === 'bull' ? '🏹 모두 똑같은 맵·거리·바람에서 목표물을 한 발씩 쏴요 · 3라운드 동안 목표물에서 떨어진 거리를 더해서 합계가 가장 짧은 사람이 우승! · 못 맞히면 벌점 거리가 더해져요' : nm3 === 'bo3' ? '🏅 개인전을 여러 세트 해요 · 이기면 1세트 승리 · 먼저 3세트를 이긴 사람이 최종 승리' : chaos ? '🃏 2턴마다 모두 증강을 골라요 · 선택지에 저주가 섞이고, 가끔은 전부 저주! · 마지막까지 살아남으면 승리' : tour ? '목표 맞추기로 대진 결정 · 1:1로 이기면 다음 라운드 · 상위 시드는 부전승(3명은 1등 · 5~6명은 8강 면제)' : team ? '아군에게는 피해가 없고, 상대 팀이 전멸하면 승리해요' : fixm === 'laser' ? '각자 싸워요 · 모두 레이저 탱크 · 레이저가 벽에 10번 튕겨요 · 한 방 맞으면 즉사 · 마지막까지 살아남은 1명이 승리해요' : escm ? '각자 싸워요 · 모두 쏠 때마다 포탄 종류가 무작위로 바뀌어요 · 마지막까지 살아남은 1명이 승리해요' : solo ? 'AI들과 싸워서 마지막까지 살아남으면 승리해요 · AI 카드에서 난이도와 탱크를 바꿔요' : '각자 싸워서 마지막까지 살아남은 1명이 승리해요';
   if (solo && st.wave && st.adv) { const ab = +ls.get('advBest') || 0; $('ptitle').textContent = '🗺️ 어드벤처'; $('pcount').textContent = ab ? `최고 ${advLabel(ab)}` : '';
     $('psub').textContent = '🗺️ 챕터마다 스테이지 5개 · 1~4 스테이지는 몹 전투 (그중 한 곳은 보상 카드 3장 중 하나 고르기) · 5 스테이지는 거대 보스 · 보스는 차례마다 공격 패턴이 바뀌어요 · 증강과 체력은 다음 스테이지로 이어져요 · 보스를 잡으면 더 강한 다음 챕터가 끝없이 이어져요'; }
   else if (solo && st.wave) { const wb = Math.max(st.waveBest | 0, +ls.get('waveBest') || 0); $('ptitle').textContent = '🌊 웨이브 서바이벌'; $('pcount').textContent = wb ? `최고 ${wb}웨이브` : '';
@@ -8166,7 +8166,7 @@ function lgPaint() {
     const act = x.done ? `<small>${x.win < 0 ? '무승부' : '종료'}</small>` : x.id === lgWatching ? '<small class="on">👀 관전 중</small>' : mine ? '<small>경기 중</small>' : `<button type="button" data-w="${esc(x.id)}">👀 관전</button>`;
     return `<div class="mt"><div>${names}</div>${act}</div>`;
   }).join('') + (mine ? '<p>내 경기가 끝나면 다른 경기를 관전할 수 있어요</p>' : '') : '<p>진행 중인 경기가 없어요</p>';
-  const title = d.tie ? '순위 결정전' : `${d.round}/${d.total} 라운드 · ${LG_MODE_NAME[d.mode] || d.mode}`;
+  const title = d.tie ? '순위 결정전' : `${d.round}/${d.total} 라운드 · ${LG_MODE_NAME[d.mode] || d.mode}${d.round > d.total - 2 ? ' · 점수 2배' : ''}`;
   const html = `<div class="tp"><button type="button" class="x" aria-label="닫기">✕</button><h4>📊 리그 점수판</h4><div class="sub">${title}</div>
     <nav>${[['rank', '🏆 순위'], ['games', '⚔️ 경기']].map(([k, n]) => `<button type="button" data-t="${k}" class="${lgTab === k ? 'on' : ''}">${n}</button>`).join('')}</nav>
     ${lgTab === 'rank' ? table : games}</div>`;
@@ -8266,7 +8266,7 @@ function showLgVs(v) {
   closeCsBoard(); closeLgVs(); closeLgIntro();
   const M = v.tie ? { c: '#ffb41f', c2: '#fff1c2', hit: .35 } : LG_INTRO[v.mode], still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   if (!M || still) return showLgVsMain(v);
-  const DUR = v.tie ? 3.3 : 2.5, ov = el('div', null, document.body); ov.id = 'lgintro'; ov.style.setProperty('--mc', M.c); ov.style.setProperty('--mc2', M.c2);
+  const DUR = v.tie || v.x2 ? 3.3 : 2.5, ov = el('div', null, document.body); ov.id = 'lgintro'; ov.style.setProperty('--mc', M.c); ov.style.setProperty('--mc2', M.c2);
   const cv = el('canvas', null, ov), box = el('div', null, ov); box.className = 'mi';
   el('small', v.tie ? 'TIEBREAK' : `ROUND ${v.round} / ${v.total}`, box); const h = el('h2', v.tie ? '순위 결정전' : (LG_MODE_NAME[v.mode] || v.mode) + (v.team && v.mode !== 'team' ? ' 팀전' : ''), box); h.style.animationDelay = M.hit + 's'; paintTeamWord(h); if (v.mode === 'laser') h.classList.add('cut');   // 레이저는 빛줄기가 열리며 글씨가 드러나요
   let tieRow = null;
@@ -8297,6 +8297,7 @@ function showLgVs(v) {
   }
   if (v.tie) box.firstChild.style.animation = `lgFade .4s ${M.hit}s both`;
   const sub = el('b', v.tie ? 'FINAL MATCH' : `${String(v.mode).toUpperCase()} MODE`, box); sub.style.animationDelay = (M.hit + .25) + 's';
+  const x2 = v.x2 ? el('p', '점수 2배 라운드', box) : null; if (x2) { x2.className = 'x2'; x2.style.animationDelay = (M.hit + .55) + 's'; }   // 🔥 마지막 2라운드: 모드 이름 아래에 알려줘요
   if (tieRow) box.appendChild(tieRow);   // 명패는 제목 아래에
   const g = cv.getContext('2d'), t0 = performance.now(), clamp = u => Math.max(0, Math.min(1, u)), ease = u => 1 - Math.pow(1 - clamp(u), 3), rnd = n => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
   const rgb = (hex, a) => rgba(hex, a), glowAt = (x, y, r, col, a) => lgGlow(g, x, y, r, col, a);
@@ -8423,7 +8424,7 @@ function showLgVs(v) {
     if (!r3) { if (probe) probe.remove(); showLgVsMain(v); ov.classList.add('out'); lgIntroT = setTimeout(() => ov.remove(), 600); return; }
     const r2 = h.getBoundingClientRect(), s = r3.width / r2.width * 1.02, dx = r3.left + r3.width / 2 - (r2.left + r2.width / 2), dy = r3.top + r3.height / 2 - (r2.top + r2.height / 2);
     ov.classList.add('fly');   // 빛줄기는 사라지고, 배경은 어두운 채로 글씨만 올라가요
-    [box.firstChild, sub, ...(tieRow ? [tieRow] : [])].forEach(n => n.animate([{ opacity: +getComputedStyle(n).opacity || 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }));
+    [box.firstChild, sub, ...(x2 ? [x2] : []), ...(tieRow ? [tieRow] : [])].forEach(n => n.animate([{ opacity: +getComputedStyle(n).opacity || 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }));
     h.animate([{ transform: 'none', filter: getComputedStyle(h).filter }, { transform: `translate(${dx}px,${dy}px) scale(${s})`, filter: 'drop-shadow(0 3px 0 #05080f) drop-shadow(0 0 18px #35b8ff55)' }], { duration: FLY, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' });
     lgIntroT = setTimeout(() => {   // 글씨가 자리에 앉은 뒤에 화면 전환
       const main = probe; if (!main.isConnected) return ov.remove(); main.classList.add('fly'); ov.classList.add('fade'); main.lgPlay();
@@ -8460,7 +8461,8 @@ function showLgVsMain(v) {
     nameRow.textContent = ''; rankRow.textContent = ''; nameRow.style.gridTemplateColumns = rankRow.style.gridTemplateColumns = cols;
     v.foe.forEach(i => { el('span', v.names[i], nameRow); el('b', v.round === 1 ? '-' : rank(i) + '위', el('i', 'RANK', rankRow)); });
   }
-  el('p', v.foe < 0 ? '이번 라운드는 쉬고 +5점을 받아요' : '전투 준비 · 잠시 뒤 출격해요', box).className = 'note';
+  el('p', v.foe < 0 ? `이번 라운드는 쉬고 +${v.x2 ? 6 : 3}점을 받아요` : '전투 준비 · 잠시 뒤 출격해요', box).className = 'note';
+  if (v.x2) { const n = box.lastChild, tag = el('span', '점수 ×2', n); tag.className = 'x2'; n.prepend(tag); }   // 🔥 탱크 아래 가운데 (모드 이름은 상단 중앙 그대로)
   el('h5', v.tie ? '순위 결정전 대진' : '이번 라운드 대진', box);
   const list = el('ul', null, box);
   v.pairs.forEach((pr, k) => {
@@ -12565,6 +12567,7 @@ function drawPoison(now) {   // ☠️ 파인 땅에 고인 독극물: 고인 �
   });
 }
 // 프레임 시간을 재서 애니메이션 속도를 맞추고, 계속 느리면 화면 해상도를 한 단계씩 낮춰요
+let drawMs = 0, halfRate = false;   // 한 프레임 그리는 데 드는 시간 · 고주사율 화면에서 절반만 그릴지
 let lastT = 0, dtAvg = 0, slow = 0, qLock = 0, drawErr = 0, wdA = null, wdT = 0, lastErrMsg = '';
 function forceFinishAnim(why) {   // 연출이 끝나지 않고 멈췄을 때: 연출을 버리고 서버가 보낸 최신 상태로 바로 넘어가요 (게임이 멈춘 채로 남지 않게)
   const A = anim; if (!A) return;
@@ -12576,16 +12579,19 @@ function forceFinishAnim(why) {   // 연출이 끝나지 않고 멈췄을 때: �
 }
 (function loop(t) {
   requestAnimationFrame(loop);   // 먼저 다음 프레임을 예약해요: 이 프레임에서 에러가 나도 화면이 영영 멈추지 않게
-  if (lastT && t - lastT < 10) return;   // ⚡ 120Hz·144Hz 화면에서는 한 프레임씩 건너뛰어 60~72fps 로 그려요 (움직임은 시간 기준이라 속도는 같아요 · 배터리·발열 ↓)
+  if (halfRate && lastT && t - lastT < 10) return;   // ⚡ 120Hz·144Hz 화면: 그리기가 가벼우면 화면 주사율 그대로 부드럽게, 무거우면 한 프레임씩 건너뛰어요
   const dt = lastT ? Math.min(100, t - lastT) : 16.667; lastT = t;
   dtAvg = dtAvg ? dtAvg + (Math.min(dt, 50) - dtAvg) * .12 : dt;   // 최근 프레임 시간의 평균
   const dtUse = dt > dtAvg * 2.2 + 8 ? dtAvg * 1.6 : dt;          // 혼자 튄 프레임은 한꺼번에 몰아 움직이지 않고 완만하게 따라가요 (계속 느리면 평균이 올라가서 그대로 반영돼요)
   FS = Math.min(4, Math.max(.25, dtUse / 16.667));
+  const drawT0 = performance.now();
   try { draw(); drawErr = 0; try { themeFx(); } catch (e2) {} }
   catch (e) {
     if (String(e) !== lastErrMsg) { lastErrMsg = String(e); console.error('draw', e); }
     if (++drawErr >= 20 && anim) forceFinishAnim('draw error: ' + e);   // 연출 도중 계속 에러가 나면 연출 종료 처리가 영영 실행되지 못해요
   }
+  drawMs += (performance.now() - drawT0 - drawMs) * .05;
+  if (drawMs > 5) halfRate = true; else if (drawMs < 3) halfRate = false;   // 경계에서 왔다 갔다 하지 않게 여유를 둬요
   if (anim) {   // 안전장치: 같은 연출이 너무 오래 끝나지 않으면 강제로 넘겨요
     if (anim !== wdA) { wdA = anim; wdT = performance.now(); }
     else if (document.visibilityState === 'visible' && performance.now() - wdT > 30000) forceFinishAnim('anim timeout');

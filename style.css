@@ -4050,7 +4050,7 @@ body.ultarm::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 @keyframes csShine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(440%)}}
 @keyframes csFlash{to{opacity:0}}
 /* 👑 우승자 화면 */
-#csov .cshero{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6vh 12px;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--c) 22%,#0c1430),#020309 74%);animation:lgFade .35s both;cursor:pointer}
+#csov .cshero{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6vh 12px;overflow:hidden;background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--c) 22%,#0c1430),#020309 74%);animation:lgFade .35s both;cursor:pointer}
 #csov .cshero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #csov .cshero::before,#csov .cshero::after{content:"";position:absolute;left:0;right:0;height:5vh;background:#000;z-index:1;border:0 solid #ffd23a88}
 #csov .cshero::before{top:0;border-bottom-width:1px}#csov .cshero::after{bottom:0;border-top-width:1px}
@@ -4060,7 +4060,7 @@ body.ultarm::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 #csov .cshero h2{margin:0;display:flex;justify-content:center;white-space:nowrap;font:900 min(96px,15vmin,calc(86vw / var(--n)))/1.3 'Noto Sans KR',sans-serif;filter:drop-shadow(0 5px 0 #4a3000) drop-shadow(0 0 22px #ffc21acc)}
 #csov .cshero h2 span{display:inline-block;color:transparent;background:linear-gradient(180deg,#fff 15%,#ffe680 45%,#c98a0a 62%,#ffe9a0 85%);-webkit-background-clip:text;background-clip:text;animation:csChar .45s cubic-bezier(.2,1.5,.4,1) both}
 #csov .cshero p{margin:0;padding:2px 34px;font:700 clamp(18px,5vmin,30px) LgTech,'Chakra Petch',sans-serif;color:#fff;background:linear-gradient(90deg,transparent,#ffc21a55,transparent);animation:lgFade .5s 3.1s both}
-#csov .csconf{z-index:2}
+#csov .csconf{z-index:11}
 /* 우승자 화면 아래 2~10등 (5명 이상일 때) */
 #csov .cshero.many{padding-top:5.5vh;padding-bottom:5.5vh}
 #csov .cshero.many .stage{height:min(39vh,400px)}
@@ -4274,3 +4274,7 @@ body.ultarm::after{content:'';position:fixed;inset:0;pointer-events:none;z-index
 #lgvs .plates.ffa .foe>strong{display:grid;padding-left:0;padding-right:0;font-size:clamp(14px,3.8vmin,22px)}
 #lgvs .plates.ffa .foe>strong>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px}
 #lgvs .plates.ffa .plate>span>i{letter-spacing:.08em;gap:5px;min-width:0}
+
+/* 🔥 2배 라운드: 모드 소개 화면의 제목 글꼴 그대로 */
+#lgintro .mi p.x2{margin:10px 0 0;font:400 clamp(24px,7vmin,48px)/1.2 LgTitle,'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:.08em;color:#ffd23a;text-shadow:0 3px 0 #05080f,0 0 18px #ff8a1a99;animation:miSub .5s ease-out both}
+#lgvs .note span.x2{display:inline-block;margin-right:10px;padding:0 9px;border-radius:3px;font:400 14px/1.4 LgTitle,'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:.08em;color:#160a00;background:#ffd23a;vertical-align:middle}

@@ -722,12 +722,14 @@
   const AMP_KEEP = new Set(['dual', 'split', 'charge0']);   // 개수·단계 같은 값은 그대로
   const AMP_LOW = new Set(['taken', 'dud', 'fall', 'poolDud', 'natTaken', 'size', 'windx']);   // 낮을수록 좋은 능력치
   const AMP_MIN = { taken: .25, dud: 0, fall: 0, poolDud: 0 };
+  const GL_HEAL_AMP = 2;   // 최대 체력 · 회복 효과는 폭주 배율을 따로 낮게 (다른 능력치는 GL_AMP)
+  const AMP_HEAL = new Set(['hp', 'heal', 'regen', 'leech', 'drain', 'lastStand', 'killHeal', 'swapHeal', 'ultHeal']);
   function amp(x, A) {
     if (!x || !A || A === 1) return x;
     const o = {}, mul = (k, v) => Math.min(4, Math.max(AMP_MIN[k] ?? .1, 1 + (v - 1) * A));   // 폭주해도 한 증강당 ×4 까지
     Object.entries(x).forEach(([k, v]) => {
       const bad = typeof v === 'number' && (AMP_MUL.has(k) ? (AMP_LOW.has(k) ? v > 1 : v < 1) : v < 0);   // 단점(받는 피해 ↑ · 체력 − 등)은 폭주시키지 않아요
-      if (typeof v === 'number' && !AMP_KEEP.has(k) && !bad) o[k] = AMP_MUL.has(k) ? mul(k, v) : (Number.isInteger(v) ? Math.round(v * A) : v * A);
+      if (typeof v === 'number' && !AMP_KEEP.has(k) && !bad) o[k] = AMP_MUL.has(k) ? mul(k, v) : (Number.isInteger(v) ? Math.round(v * (AMP_HEAL.has(k) ? GL_HEAL_AMP : A)) : v * (AMP_HEAL.has(k) ? GL_HEAL_AMP : A));
       else if (v && typeof v === 'object') { o[k] = {}; Object.entries(v).forEach(([kk, vv]) => { o[k][kk] = typeof vv === 'number' ? mul(kk, vv) : vv; }); }
       else o[k] = v;
     });
@@ -736,10 +738,10 @@
 
   // 👾 버그 효과: 시스템:오류 모드에서 증강 카드마다 엉뚱한 능력치가 하나 더 붙어요 (수치도 매번 제멋대로)
   const GL_BUGS = [
-    () => ({ dmg: 1.3 + Math.random() * .5 }), () => ({ hp: 60 + 10 * Math.floor(Math.random() * 10) }), () => ({ taken: .55 + Math.random() * .2 }),
+    () => ({ dmg: 1.3 + Math.random() * .5 }), () => ({ hp: 20 + 5 * Math.floor(Math.random() * 7) }), () => ({ taken: .55 + Math.random() * .2 }),
     () => ({ rad: 1.4 + Math.random() * .6 }), () => ({ fuel: 1.8 + Math.random() * 1.2 }), () => ({ area: 1.5 + Math.random() * .8 }),
     () => ({ turns: 2 + Math.floor(Math.random() * 2) }), () => ({ shells: 1.5 + Math.random() * .5 }), () => ({ bounce: 2 + Math.floor(Math.random() * 3) }),
-    () => ({ heal: 80 + 10 * Math.floor(Math.random() * 8) }), () => ({ hitr: 1.5 + Math.random() * .5 }), () => ({ fireMs: 1.6 + Math.random() * .8 }),
+    () => ({ heal: 25 + 5 * Math.floor(Math.random() * 8) }), () => ({ hitr: 1.5 + Math.random() * .5 }), () => ({ fireMs: 1.6 + Math.random() * .8 }),
   ];
   const r2b = v => (Number.isInteger(v) ? v : Math.round(v * 100) / 100);
   function glBug() { const x = GL_BUGS[Math.floor(Math.random() * GL_BUGS.length)](); Object.keys(x).forEach(k => { x[k] = r2b(x[k]); }); return x; }

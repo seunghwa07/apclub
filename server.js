@@ -663,7 +663,7 @@ function newGame(r) {
   if (r.wave && r.wave.adv) advSetup(r, g);   // 🗺️ 어드벤처: 몹 체력 · 보스 · 스테이지 정보
   if (r.mode === 'zero') g.players.forEach(q => { if (q.on) { q.hp = q.maxHp = q.lastHp = 1; } });
   if (isBr(r)) g.players.forEach(q => { if (q.on) { q.hp = q.maxHp = q.lastHp = BRAWL_HP; } });   // 🥊 난전: 체력 300
-  if (r.mode === 'glitch') g.players.forEach(q => { if (q.on) { q.hp = q.maxHp = q.lastHp = GL_HP; } });   // ⚠ 시스템:오류: 체력 200   // 제로 포인트: 모두 체력 1 → 무엇이든 맞으면 즉시 파괴
+  if (r.lg || r.mode === 'glitch') g.players.forEach(q => { if (q.on) { q.hp = q.maxHp = q.lastHp = baseHpOf(g); } });   // ⚠ 시스템:오류: 체력 200   // 제로 포인트: 모두 체력 1 → 무엇이든 맞으면 즉시 파괴
   if (r.mode === 'squad' && r.squad) g.players.forEach((q, i) => { if (q.on && r.squad[i]) { q.sqAll = r.squad[i].slice(); q.res = r.squad[i].slice(1); } });   // 드래프트: 시작 탱크 말고 남은 예비 탱크들
   if (r.mode === 'bull') { g.bullRound = 1; g.bullTotal = g.players.map(() => 0); g.bullBest = g.players.map(() => Infinity); }   // 불스아이: 라운드마다 목표물까지의 거리를 더해요
   if (r.mode === 'bomb') { const on = g.players.map((q, i) => (q.on ? i : -1)).filter(i => i >= 0); g.bomb = { holder: on[Math.floor(Math.random() * on.length)], fuse: BOMB_FUSE }; g.bombHits = new Set(); g.bombSeq = 0; g.bombEv = null; }   // 폭탄 돌리기: 처음 폭탄은 무작위 한 명이 들고 시작해요
@@ -1820,13 +1820,14 @@ function natureStrike(r, g, kind, tt) {
   } else if (kind === 'tsunami') {   // 🌊 해일: 한쪽 끝에서 반대쪽 끝까지 물이 휩쓸고 지나가요 → 탱크는 피해를 입고 떠밀려요 · 지나간 뒤 파인 땅에 물이 고여요
     const dir = Math.random() < .5 ? 1 : -1;
     ev.dir = dir; ev.t0 = NAT_WAVE_T0; ev.ms = NAT_WAVE_MS; ev.hits = [];
-    const order = live.slice().sort((a, b) => (g.players[a].x - g.players[b].x) * dir);
+    const order = live.slice().sort((a, b) => (g.players[b].x - g.players[a].x) * dir);   // 앞쪽 탱크부터 밀어야 뒤 탱크가 그 뒤에 멈춰요
     for (const i of order) {
       const q = g.players[i], x0 = q.x, t = NAT_WAVE_T0 + (dir > 0 ? x0 : W - 1 - x0) / W * NAT_WAVE_MS;
       const d = Math.min(Math.max(0, q.hp - 1), natScale(q, NAT_WAVE_DMG, 'tsunami')); q.hp -= d;
       let x1 = x0, sp = NAT_WAVE_PUSH;   // 물살에 실려 옆으로 미끄러져요: 평지에선 NAT_WAVE_PUSH 쯤 · 내리막이면 더 멀리, 오르막이면 덜 · 가파른 벽에 막히면 멈춰요
       for (let s = 1; s <= NAT_WAVE_MAX && sp > 0; s++) {
-        const nx = x0 + dir * s; if (nx < 20 || nx > W - 21) break;
+        const nx = x0 + dir * s; if (nx < 40 || nx > W - 40) break;   // 이동할 수 있는 범위(doMove) 안에서 멈춰요
+        if (g.players.some((o, k) => k !== i && o.hp > 0 && (o.x - x1) * dir > 0 && Math.abs(o.x - nx) < 40 + STEP * 6)) break;   // 앞 탱크와는 여유를 두고 멈춰요 (서로 끼지 않고 움직일 수 있게)
         const dh = g.terrain[nx] - g.terrain[x1];   // + 내리막 / - 오르막
         if (dh < -14) break;
         sp += dh * .9 - 1; x1 = nx;
@@ -2383,7 +2384,8 @@ const fmFast = g => (g._fm && g._fm.fast ? EXPL_SPEED : 1), fmLight = g => (g._f
 function glAmp(g) { return g && g.mode === 'glitch' ? FAUG.GL_AMP : 1; }
 function isBr(g) { return !!g && (g.mode === 'brawl' || g.mode === 'custom'); }   // 🥊 난전 · 🎛️ 커스텀: 궁극기 · 상태 효과 규칙을 같이 써요 (g 는 게임이어도 방이어도 돼요)
 const BRAWL_HP = 300;   // 🥊 난전: 기본 체력 (궁극기 위주로 싸우는 모드라 판이 너무 빨리 끝나지 않게)
-function baseHpOf(g) { return g && g.mode === 'glitch' ? GL_HP : g && isBr(g) ? BRAWL_HP : 100; }
+const LG_HP = 50, LG_GL_HP = 150;   // ⚡ 챌린지 리그: 판이 길어지지 않게 낮춘 기본 체력 (시스템:오류는 150)
+function baseHpOf(g) { if (g && g._r && g._r.lg) return g.mode === 'glitch' ? LG_GL_HP : LG_HP; return g && g.mode === 'glitch' ? GL_HP : g && isBr(g) ? BRAWL_HP : 100; }
 function hpBaseOf(g, p) { return g && g.mode === 'custom' && p && p.cx ? FAUG.CX.hpVal(p.cx.df) : baseHpOf(g); }   // 🎛️ 커스텀: 내가 고른 체력이 기본 체력이에요
 function fzPlan(pick, carrier = null) {   // pick: 2장 (오버클럭이면 3장) → 궤도 1개 + 효과 여러 개 // carrier: 궤도를 이 탄이 맡게 해요 (없으면 순위대로)
   const rank = k => { const f = FZ_FLY.indexOf(k); return f < 0 ? (FZ_OMNI.includes(k) ? 200 : 99) : f; };   // 플라즈마·에코는 언제나 효과 탄
@@ -2659,7 +2661,10 @@ function dropFromGame(r, i) {   // 게임 중에 나간 플레이어: 쓰러진 
 // ===== ⚡ 챌린지 리그: 최대 10명 · 7라운드 · 라운드마다 새 상대와 1:1 (경기 하나 = 두 자리만 쓰는 작은 방) =====
 const LG_TEAM_CHANCE = .3;   // 팀전 라운드가 아닌 종목도 가끔 2:2 팀전으로 열려요 (4명 이상일 때)
 const LG_MODES = ['team', 'glitch', 'laser', 'bomb', 'chaos', 'disaster', 'cosmic'], LG_MAX = 10, LG_END_MS = 4500, LG_BOARD_MS = 14000, LG_VS_MS = 9500;
-const LG_GROUP_MAX = 5, LG_GROUP_PTS = [10, 8, 6, 4, 2];   // 💣 폭탄 돌리기: 최대 5명이 한 판 · 순위대로 점수
+const LG_WIN = 5, LG_LOSE = 2, LG_DRAW = 3;   // 1:1 · 팀전 점수 (무승부와 부전승은 3점)
+const LG_X2_ROUNDS = 2;   // 마지막 이 라운드 수만큼은 점수 2배
+const lgMul = () => (lg.round >= LG_MODES.length - LG_X2_ROUNDS ? 2 : 1);
+const LG_GROUP_MAX = 5, LG_GROUP_PTS = [5, 4, 3, 2, 2];   // 💣 폭탄 돌리기: 최대 5명이 한 판 · 순위대로 점수
 let lg = { ps: [], round: -1, live: new Set() };
 const lgSend = m => lg.ps.forEach(p => p.ws && send(p.ws, m));
 // 🔌 끊긴 사람: GRACE_MS 동안은 자리를 그대로 맡아 둬요 (p.gone). 그 안에 돌아오면 lgResume, 아니면 lgLeave
@@ -2770,13 +2775,13 @@ function lgRound() {   // ① 새 대진을 보여주는 화면 → ② LG_VS_MS
       const group = list.find(g => g.includes(i));
       if (!group) return;   // 이미 나간 사람
       p.foe = group.filter(j => j !== i);
-      if (p.ws) send(p.ws, p.vsMsg = { type: 'league', vs: { ffa: true, round: lg.round + 1, total: LG_MODES.length, mode: lg.modes[lg.round], team: false, mate: null, you: i, foe: p.foe, tanks, prev: -1, names: lg.ps.map(q => q.name), pts: lg.ps.map(q => q.pts), pairs: list } });
+      if (p.ws) send(p.ws, p.vsMsg = { type: 'league', vs: { x2: lgMul() > 1, ffa: true, round: lg.round + 1, total: LG_MODES.length, mode: lg.modes[lg.round], team: false, mate: null, you: i, foe: p.foe, tanks, prev: -1, names: lg.ps.map(q => q.name), pts: lg.ps.map(q => q.pts), pairs: list } });
       return;
     }
     const mine = list.find(pr => pr.flat().includes(i)), k = [mine[0]].flat().includes(i) ? 0 : 1, foe = mine[1 - k], prev = p.foe;
     const mate = Array.isArray(mine[k]) ? mine[k].find(j => j !== i) : null;
     p.foe = foe;
-    if (p.ws) send(p.ws, p.vsMsg = { type: 'league', vs: { round: lg.round + 1, total: LG_MODES.length, mode: lg.modes[lg.round] === 'team' && !Array.isArray(mine[k]) ? 'ffa' : lg.modes[lg.round], team: Array.isArray(mine[k]), mate, you: i, foe, tanks, prev: prev === undefined ? null : prev, names: lg.ps.map(q => q.name), pts: lg.ps.map(q => q.pts), pairs: list } });
+    if (p.ws) send(p.ws, p.vsMsg = { type: 'league', vs: { x2: lgMul() > 1, round: lg.round + 1, total: LG_MODES.length, mode: lg.modes[lg.round] === 'team' && !Array.isArray(mine[k]) ? 'ffa' : lg.modes[lg.round], team: Array.isArray(mine[k]), mate, you: i, foe, tanks, prev: prev === undefined ? null : prev, names: lg.ps.map(q => q.name), pts: lg.ps.map(q => q.pts), pairs: list } });
   });
   setTimeout(() => { if (lg === now) (ffa ? lgGroupStart : lgStart)(list); }, LG_VS_MS);
 }
@@ -2827,7 +2832,7 @@ function lgStart(pairs) {
   pairs.forEach((pair, j) => {
     const duo = Array.isArray(pair[0]), sides = pair.map(x => [x].flat().filter(i => i >= 0 && lg.ps[i].ws));
     const here = sides.flat();
-    if (!sides[0].length || !sides[1].length) { here.forEach(i => { lg.gain[i] = 5; }); return; }   // 상대가 없으면 부전승 (+5점)
+    if (!sides[0].length || !sides[1].length) { here.forEach(i => { lg.gain[i] = LG_DRAW * lgMul(); }); return; }   // 상대가 없으면 부전승 (+3점 · 2배 라운드는 +6점)
     const m = { code: 'LG' + lg.round + j, slots: Array(MAX).fill(null), mapId: lg.mapId || 0, mode: duo || lg.modes[lg.round] !== 'team' ? lg.modes[lg.round] : 'ffa', game: null, lg: here, teamOn: duo, side: here.map(i => (sides[0].includes(i) ? 0 : 1)), watch: new Set() };
     here.forEach((i, k) => { const p = lg.ps[i]; m.slots[k] = { ws: p.ws, name: p.name, icon: p.icon, team: m.side[k], tank: p.roundTank || lgTank(p, m.mode), acc: null, gone: p.gone }; p.ws.room = m; p.ws.slot = k; send(p.ws, { type: 'joined', code: m.code, you: k }); });
     lg.live.add(m); newGame(m); toRoom(m, snapshot(m));
@@ -2839,7 +2844,7 @@ function lgStart(pairs) {
 function lgGroupStart(groups) {   // 💣 조별 개인전: 한 사람이 한 편
   groups.forEach((group, j) => {
     const here = group.filter(i => lg.ps[i].ws);
-    if (here.length < 2) { here.forEach(i => { lg.gain[i] = 5; }); return; }
+    if (here.length < 2) { here.forEach(i => { lg.gain[i] = LG_DRAW * lgMul(); }); return; }
     const m = { code: 'LG' + lg.round + j, slots: Array(MAX).fill(null), mapId: lg.mapId || 0, mode: lg.modes[lg.round], game: null, lg: here, group: true, teamOn: false, side: here.map((_, k) => k), watch: new Set() };
     here.forEach((i, k) => { const p = lg.ps[i]; m.slots[k] = { ws: p.ws, name: p.name, icon: p.icon, team: 0, tank: p.roundTank || lgTank(p, m.mode), acc: null, gone: p.gone }; p.ws.room = m; p.ws.slot = k; send(p.ws, { type: 'joined', code: m.code, you: k }); });
     lg.live.add(m); newGame(m); toRoom(m, snapshot(m));
@@ -2855,10 +2860,10 @@ function lgMatchEnd(m, g) {
       const order = [...new Set([g.winner, ...(g.deadOrder || []).slice().reverse()])].filter(k => k >= 0);
       m.lg.forEach((i, k) => { const at = order.indexOf(k); lg.tbGain[i] = at < 0 ? 0 : m.lg.length - at; });
     }
-  } else if (m.group && g.winner !== -2) {   // 오래 버틴 순서대로 10 · 8 · 6 · 4 · 2점
+  } else if (m.group && g.winner !== -2) {   // 오래 버틴 순서대로 5 · 4 · 3 · 2 · 2점
     const order = [...new Set([g.winner, ...(g.deadOrder || []).slice().reverse()])];
-    m.lg.forEach((i, k) => { const at = order.indexOf(k); lg.gain[i] = LG_GROUP_PTS[at < 0 ? order.length : at] || 2; });
-  } else m.lg.forEach((i, k) => { lg.gain[i] = g.winner === -2 ? 5 : (g.team ? g.winTeam === m.side[k] : g.winner === k) ? 10 : 1; });
+    m.lg.forEach((i, k) => { const at = order.indexOf(k); lg.gain[i] = (LG_GROUP_PTS[at < 0 ? order.length : at] || 2) * lgMul(); });
+  } else m.lg.forEach((i, k) => { lg.gain[i] = g.winner === -2 ? LG_DRAW : (g.team ? g.winTeam === m.side[k] : g.winner === k) ? LG_WIN : LG_LOSE; lg.gain[i] *= lgMul(); });
   const mt = lg.matches.find(x => x.id === m.code);
   if (mt && !mt.done) {   // 점수판: 이긴 쪽 번호 (무승부는 -1)
     mt.done = true;
@@ -3083,10 +3088,10 @@ function doMove(r, i, dir) {   // 한 걸음 이동 (성공하면 true)
   const g = r.game;
   if (!g || g.phase === 'order' || g.winner !== -1 || g.busy || g.turn !== i || g.frozen || g.fuel <= 0 || !dir) return false;   // 얼어붙은 탱크는 연료와 상관없이 이동 불가
   const p = g.players[i], icy = onIce(g, p), nx = p.x + dir * STEP;
-  if (nx < 40 || nx > W - 40) return false;
+  if ((nx < 40 && dir < 0) || (nx > W - 40 && dir > 0)) return false;   // 가장자리 밖에 놓인 탱크도 안쪽으로는 빠져나올 수 있어요
   if (g.walls && g.walls.some(w => nx > w[0] && nx < w[1])) return false;   // 전용 맵의 벽 위로는 올라갈 수 없어요 (탱크마다 자기 칸에서 싸워요)
   if (g.terrain[nx] < g.terrain[p.x] - MAX_CLIMB) return false;   // 한 걸음(STEP)에 오를 수 있는 최대 높이
-  if (g.players.some((q, k) => k !== i && q.hp > 0 && Math.abs(q.x - nx) < 40)) return false;
+  if (g.players.some((q, k) => k !== i && q.hp > 0 && Math.abs(q.x - nx) < 40 && Math.abs(q.x - nx) < Math.abs(q.x - p.x))) return false;   // 겹쳐 있어도 멀어지는 쪽으로는 움직여요
   const slow = inDoom(g, i, p.x) || inDoom(g, i, nx) ? ULT_ZONE_SLOW : 1;   // 🪤 궁극기 범위 안(또는 밖으로 나가는 걸음)에서는 이동력이 더 빨리 닳아요
   p.x = nx; g.fuel = Math.max(0, g.fuel - STEP * (icy ? ICE_FUEL : 1) * slow);
   const lf = liftOf(g, p); if (lf) g.fuel = 0; if (g.mode === 'ap') p.apFuel = g.fuel;   // 회오리 안으로 걸어 들어가면 그 자리에서 떠올라 더는 못 움직여요
