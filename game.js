@@ -12233,7 +12233,7 @@ function draw() {
   if (performance.now() < FX.soft) { const a = Math.min(shk * SOFT.shake, SOFT.maxShake), tt = performance.now() / 1000; shx = Math.sin(tt * 34) * a; shy = Math.sin(tt * 43 + 1.3) * a * .7; }   // 🎬 클리어 연출: 부드럽게 출렁여요
   else { shx = (Math.random() - .5) * 2 * shk; shy = (Math.random() - .5) * 2 * shk; }
   stepVis(); gravPull(); elemPull();
-  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#05060f'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = '#05060f'; ctx.fillRect(0, 0, cv.width, cv.height);   // 지난 프레임이 에러로 끊겨도 합성 방식이 남지 않게 (남으면 화면이 하얗게 타요)
   updateCam();
   ctx.setTransform(SV, 0, 0, SV, shx * SV, shy * SV);
   const zz = zm.z;
