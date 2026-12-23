@@ -15,8 +15,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- ⚡ 글꼴 요청 2개를 1개로 합치고, 화면을 막지 않게 불러와요 (글꼴이 오기 전엔 기본 글꼴로 먼저 보여 줘요) -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;700;900&family=Cinzel:wght@600;700&family=Nanum+Myeongjo:wght@700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;700;900&family=Cinzel:wght@600;700&family=Nanum+Myeongjo:wght@700;800&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;700;900&family=Cinzel:wght@600;700&family=Nanum+Myeongjo:wght@700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Chakra+Petch:wght@600;700&family=Noto+Sans+KR:wght@400;700;900&family=Cinzel:wght@600;700&family=Nanum+Myeongjo:wght@700;800&display=swap"></noscript>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -115,11 +115,11 @@
   <!-- 본문 -->
   <div style="flex:1;min-height:0;display:flex;gap:24px">
     <div id="lcol">
+      <button type="button" id="lgjoin"><i aria-hidden="true">⚡</i><span><b>챌린지 리그</b><small>최대 10명, 7라운드 1:1 대결 (팀전 가능) · 폭탄 돌리기는 최대 5명</small></span><em>바로 참가</em></button>
       <div id="mtabs" role="tablist" aria-label="게임 종류">
         <button id="tmulti" role="tab" data-t="multi" style="--c:#5dffb0"><i>🌐</i><span><b>멀티</b><small>다른 사람과 온라인 대전</small></span></button>
         <button id="tai" role="tab" data-t="ai" style="--c:#4dd2ff"><i>🤖</i><span><b>AI</b><small>AI와 개인전</small></span></button>
         <button id="tsolo" role="tab" data-t="solo" style="--c:#ffd23f"><i>🗺️</i><span><b>솔로</b><small>웨이브 서바이벌</small></span></button>
-<button id="trank" role="tab" data-t="rank" style="--c:#ff8a5c"><i>🏆</i><span><b>랭킹</b><small>대회 순위</small></span></button>
       </div>
       <div id="pmulti" class="mpan">
         <div class="hd"><span class="bar" style="background:#5dffb0;align-self:center"></span><span class="sec">열린 방</span><span id="rcnt" class="cp" style="font-size:20px;font-weight:700;color:#5dffb0"></span><span class="hsub">카드를 눌러 참가하거나, 오른쪽 위에 방 코드를 입력하세요</span></div>
@@ -133,7 +133,6 @@
           <div class="sinfo" id="sinfo"></div>
         </div>
       </div>
-      <div id="prank" class="mpan" hidden><div class="hd"><span class="sec">🏆 랭킹</span></div><button type="button" id="lgjoin">⚡ 챌린지 리그 참가 (최대 10명 · 1:1 · 팀전)</button><div class="rktabs"><button type="button" id="rkall">⚡ 종합 챌린지</button><button type="button" id="rktour">🏆 토너먼트</button></div><p class="rknote" id="rknote"></p><p class="rknote">순위에 오르려면 닉네임을 바꿔 주세요</p><div id="ranklist"></div></div>
 <div id="psolo" class="mpan" hidden>
         <div class="hd"><span class="bar" style="background:#ffd23f;align-self:center"></span><span class="sec">솔로 모드</span><span class="hsub">혼자서 도전해요 · 난이도와 AI 수는 진행에 맞춰 자동으로 정해져요</span></div>
         <div class="smodes2" role="radiogroup" aria-label="솔로 모드">
@@ -192,7 +191,6 @@
         <button id="mesc" role="tab" title="어떤 탄이 나갈지는 발사 순간에 정해져요"><span class="mi">🎲</span><span class="mt"><b>에스컬레이션</b><small>쏠 때마다 랜덤 포탄</small></span></button>
         <button id="mlaser" role="tab" title="모두 레이저 탱크 · 한 방이면 끝"><span class="mi">🔦</span><span class="mt"><b>레이저</b><small>벽에 튕기는 즉사 빔</small></span></button>
         <button id="msniper" role="tab" title="모두 스나이퍼 탱크 · 한 방 한 방이 묵직해요"><span class="mi">🔭</span><span class="mt"><b>스나이퍼</b><small>모두 저격탄 탱크</small></span></button>
-        <button id="mzero" role="tab" title="모두 체력 1 · 한 방만 맞아도 파괴 · 플라즈마/에코/레일건/유도탄 탱크 금지"><span class="mi">💀</span><span class="mt"><b>제로 포인트</b><small>한 방이면 끝</small></span></button>
         <button id="mbrawl" role="tab" title="20개 특성 중 골라 궁극기로 싸워요 · 처치하면 체력과 게이지 회복"><span class="mi">🥊</span><span class="mt"><b>난전</b><small>궁극기 개인전</small></span></button>
         <button id="mcustom" role="tab" title="피해 · 체력 · 이동력 · 충전 속도에 포인트를 나눠 주고, 속성(불 · 물 · 전기 …)과 궁극기를 직접 골라요 · 처치하면 체력과 게이지 회복"><span class="mi">🎛️</span><span class="mt"><b>커스텀</b><small>능력치 · 속성 · 궁극기 직접 선택</small></span></button>
         <button id="mbomb" role="tab" title="포탄은 피해가 없어요 · 맞히면 폭탄이 그 사람에게 · 넘겨도 심지는 이어져요 · 심지가 다 타면 든 사람이 탈락"><span class="mi">💣</span><span class="mt"><b>폭탄 돌리기</b><small>맞히면 폭탄 전달 · 터지면 탈락</small></span></button>
@@ -286,8 +284,9 @@
   <div id="rank" hidden></div>
   <div id="chaos" hidden><div class="cbk"></div><div class="cp"><h3><em>🃏</em> CHAOS TIME!</h3><div class="cs"></div><div class="cg"></div></div></div>
   <div id="spec" hidden><button id="spl" aria-label="이전 플레이어">‹</button><div class="sc"><b>👀 관전 중</b><span id="sct">자동 시점</span></div><button id="spr" aria-label="다음 플레이어">›</button><button id="spa">🎥 자동</button><small>화면을 드래그하면 자유 시점 · 두 번 탭하면 자동으로</small></div>
-  <div id="hb"><button class="setbtn" id="setg" title="설정" aria-label="설정">⚙️</button><button id="augbtn" title="내 증강 보기">🎒 증강 <span class="ac">0</span></button><button id="tbtn" hidden>🏆 대진표</button></div>
+  <div id="hb"><button class="setbtn" id="setg" title="설정" aria-label="설정">⚙️</button><button id="augbtn" title="내 증강 보기">🎒 증강 <span class="ac">0</span></button><button id="tbtn" hidden>🏆 대진표</button><button id="lgbtn" hidden>📊 점수판</button></div>
   <div id="augp" hidden></div>
+  <div id="lgbox" hidden></div>
   <div id="fusechip" hidden></div>
   <div id="bossbar" hidden><div class="bt"><span class="bn"></span><span class="bp"></span></div><div class="brow"><span class="be"></span><div class="bb"><s></s><i></i><u></u><span class="bh"></span></div></div></div>
   <div id="advtk" hidden><div class="art">🔁 탱크 교체</div><div class="ars"></div><div class="arcs"></div></div>

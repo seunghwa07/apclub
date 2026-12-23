@@ -663,7 +663,7 @@ function newGame(r) {
   if (r.wave && r.wave.adv) advSetup(r, g);   // 🗺️ 어드벤처: 몹 체력 · 보스 · 스테이지 정보
   if (r.mode === 'zero') g.players.forEach(q => { if (q.on) { q.hp = q.maxHp = q.lastHp = 1; } });
   if (isBr(r)) g.players.forEach(q => { if (q.on) { q.hp = q.maxHp = q.lastHp = BRAWL_HP; } });   // 🥊 난전: 체력 300
-  if (r.mode === 'glitch') g.players.forEach(q => { if (q.on) { q.hp = q.maxHp = q.lastHp = GL_HP; } });   // ⚠ 시스템:오류: 체력 300   // 제로 포인트: 모두 체력 1 → 무엇이든 맞으면 즉시 파괴
+  if (r.mode === 'glitch') g.players.forEach(q => { if (q.on) { q.hp = q.maxHp = q.lastHp = GL_HP; } });   // ⚠ 시스템:오류: 체력 200   // 제로 포인트: 모두 체력 1 → 무엇이든 맞으면 즉시 파괴
   if (r.mode === 'squad' && r.squad) g.players.forEach((q, i) => { if (q.on && r.squad[i]) { q.sqAll = r.squad[i].slice(); q.res = r.squad[i].slice(1); } });   // 드래프트: 시작 탱크 말고 남은 예비 탱크들
   if (r.mode === 'bull') { g.bullRound = 1; g.bullTotal = g.players.map(() => 0); g.bullBest = g.players.map(() => Infinity); }   // 불스아이: 라운드마다 목표물까지의 거리를 더해요
   if (r.mode === 'bomb') { const on = g.players.map((q, i) => (q.on ? i : -1)).filter(i => i >= 0); g.bomb = { holder: on[Math.floor(Math.random() * on.length)], fuse: BOMB_FUSE }; g.bombHits = new Set(); g.bombSeq = 0; g.bombEv = null; }   // 폭탄 돌리기: 처음 폭탄은 무작위 한 명이 들고 시작해요
@@ -943,7 +943,7 @@ function cosPush(g, x, y, vx, vy, dt) {
 const cosState = g => g.cos ? { bh: g.cos.bh, nova: g.cos.nova ? { ...g.cos.nova } : null, rad: g.cos.rad ? { ...g.cos.rad } : null, next: COS_EVERY - (g.cosN || 0) % COS_EVERY } : null;
 function cosBlast(g, x, y, dmg, reach) {   // 우주에서 떨어진 것: 팀·주인 없이 모두 맞아요
   const hits = [];
-  g.players.forEach((q, i) => { if (!q.on || q.hp <= 0) return; const d = gateDmg(q, dmgAt(dmg, Math.hypot(q.x - x, tankY(g, q) - y), reach, 18)); if (d <= 0) return; const b = q.hp; q.hp = Math.max(0, q.hp - d); hits.push({ i, d: b - q.hp, hp: q.hp }); });
+  g.players.forEach((q, i) => { if (!q.on || q.hp <= 0) return; const d = gateDmg(q, dmgAt(dmg, Math.abs(q.x - x), reach, 60)); /* 좌우 거리로 판정 (높낮이 때문에 범위 안에서 피해가 빠지지 않게) */ if (d <= 0) return; const b = q.hp; q.hp = Math.max(0, q.hp - d); hits.push({ i, d: b - q.hp, hp: q.hp }); });
   return hits;
 }
 function cosShotHits(r, g, i, shells) {   // 포탄이 블랙홀에 삼켜졌을 때
@@ -963,10 +963,10 @@ function cosmicTick(r, g) {   // 차례가 넘어갈 때마다: 궤도 포격 ·
   }
   if (c.nova) {
     if (--c.nova.left <= 0) {   // 💥 폭발 → 그 자리에 방사선이 남아요
-      const x = c.nova.x, y = c.nova.y; crater(g, x, g.terrain[x], COS_NOVA_CRATER);
+      const x = c.nova.x, y = c.nova.y, novaHits = cosBlast(g, x, y, COS_NOVA_DMG, COS_NOVA_R); crater(g, x, g.terrain[x], COS_NOVA_CRATER);
       const spots = [];   // ☢️ 파편: 중심 구역 바깥 양옆에 흩어져요 (사이사이에 피할 틈이 남아요)
       for (let k = 0; k < COS_DEBRIS_N; k++) { const sx = Math.round(x + (k % 2 ? 1 : -1) * (COS_RAD_R + 130 + Math.floor(k / 2) * 230 + rnd(-40, 40))); if (sx > 40 && sx < W - 40) spots.push({ x: sx, r: Math.round(rnd(50, 75)) }); }
-      list.push({ spots, x, y, t: tt + 900, style: 'nova', r: c.nova.r, hits: cosBlast(g, x, y, COS_NOVA_DMG, COS_NOVA_R) }); tt += 4600; boomed = true;
+      list.push({ spots, x, y, t: tt + 900, style: 'nova', r: c.nova.r, hits: novaHits }); tt += 4600; boomed = true;
       c.rad = { x, y: g.terrain[x] - 20, r: COS_RAD_R, left: COS_RAD_TURNS, spots }; c.nova = null;
       notes.push(['💥 초신성 폭발!', '폭발한 자리와 파편이 튄 곳이 방사능에 오염됐어요']);
     } else notes.push(c.nova.left === 1 ? ['⚠️ 초신성 임박!', '다음 차례에 폭발해요 · 원 밖으로 피하세요']
@@ -1590,6 +1590,7 @@ function startAugment(r, g, who, why = 'start') {
   if (!g.pickers.length) return finishAugment(r, g);
   g.glx = g.mode === 'glitch' ? g.offers.map(o => o.map(() => FAUG.glBug())) : null;   // 👾 시스템:오류: 카드마다 버그 효과
   const pickMs = r.tut ? TUT_MS : FAUG.PICK_MS;   // 튜토리얼 방은 고르는 시간이 길어요
+  g.augEnd = Date.now() + pickMs;
   g.augTimer = setTimeout(() => finishAugment(r, g), pickMs + 800);   // 시간이 지나면 못 고른 사람은 랜덤
   g.rr = g.players.map(() => (g.wv ? ADV_RR : 0));
   r.slots.forEach((sl, i) => sl && send(sl.ws, { type: 'augment', rr: g.rr[i], glx: g.glx ? g.glx[i] : null, offers: g.offers[i], cap: advCap(g), lvs: g.offers[i].map(id => FAUG.levelOf((g.players[i] || {}).aug, id) + 1), left: pickMs, why, round: g.chaosRound || 0, n: g.pickers.length, who: g.pickers }));
@@ -2325,7 +2326,7 @@ const FZ_PATH = ['pierce', 'homing', 'sniper'];   // 집속탄과 합치면 이 
 const FZ_GRAV2 = .5, FZ_ZONE2 = .5;   // 여러 발 융합의 두 번째 블랙홀부터는 피해 절반
 const FZ_OVER_EVERY = 4, FZ_OVER_PAY = .8;   // ⚡ 오버클럭: 내 4번째 차례마다 3장 융합 · 효과가 둘이면 각각 0.8배
 const FZ_N = 5, FZ_PAY = .6, FZ_PAY_MAX = 4, FZ_HOME = 1.8, FZ_HOME_DMG = 2;   // 융합 유도: 회전 1.8배 · 유도탄 피해 2배
-const GL_HP = 300;   // ⚠ 시스템:오류: 모두 체력 300 · 증강 수치는 FAUG.GL_AMP 배
+const GL_HP = 200;   // ⚠ 시스템:오류: 모두 체력 200 · 증강 수치는 FAUG.GL_AMP 배
 const fzDmg = k => (SHELL[k === 'bumper' ? 'bumper0' : k] || SHELL.basic).dmg;
 function fmSteer(g, x, y, vx, vy, dt, t) {   // ⚠ 융합 유도: 범퍼·분열·파열 궤도도 적 쪽으로 휘어요
   const fm = g._fm; if (!fm || !fm.tgt || t < 30 || fm.tgt.hp <= 0) return null;
@@ -2657,11 +2658,57 @@ function dropFromGame(r, i) {   // 게임 중에 나간 플레이어: 쓰러진 
 }
 // ===== ⚡ 챌린지 리그: 최대 10명 · 7라운드 · 라운드마다 새 상대와 1:1 (경기 하나 = 두 자리만 쓰는 작은 방) =====
 const LG_TEAM_CHANCE = .3;   // 팀전 라운드가 아닌 종목도 가끔 2:2 팀전으로 열려요 (4명 이상일 때)
-const LG_MODES = ['team', 'zero', 'laser', 'bomb', 'chaos', 'disaster', 'cosmic'], LG_MAX = 10, LG_END_MS = 4500, LG_BOARD_MS = 14000, LG_VS_MS = 5500;
+const LG_MODES = ['team', 'glitch', 'laser', 'bomb', 'chaos', 'disaster', 'cosmic'], LG_MAX = 10, LG_END_MS = 4500, LG_BOARD_MS = 14000, LG_VS_MS = 9500;
+const LG_GROUP_MAX = 5, LG_GROUP_PTS = [10, 8, 6, 4, 2];   // 💣 폭탄 돌리기: 최대 5명이 한 판 · 순위대로 점수
 let lg = { ps: [], round: -1, live: new Set() };
 const lgSend = m => lg.ps.forEach(p => p.ws && send(p.ws, m));
+// 🔌 끊긴 사람: GRACE_MS 동안은 자리를 그대로 맡아 둬요 (p.gone). 그 안에 돌아오면 lgResume, 아니면 lgLeave
+const lgLast = new Map();   // 끊긴 사이에 리그가 끝난 사람에게 보여줄 최종 순위 (1분 보관)
+const lgHost = () => lg.ps.findIndex(q => q.ws && !q.gone);
+function lgDrop(ws) {
+  const p = lg.ps.find(q => q.ws === ws), now = lg;
+  if (!p || !p.acc) return lgLeave(ws);
+  p.gone = Date.now();
+  const m = ws.room, sl = m && m.slots[ws.slot];
+  if (sl && sl.ws === ws) { sl.gone = p.gone; if (m.game) toRoom(m, { type: 'note', msg: `${p.name} 님의 연결이 끊겼어요 · 잠시 기다려요` }); }
+  clearTimeout(p.goneT);
+  p.goneT = setTimeout(() => { if (lg === now && p.ws === ws && p.gone) { p.gone = 0; lgLeave(ws); } }, GRACE_MS);
+  if (lg.round < 0) lgLobby(); else if (lg.matches) lgBoard();
+}
+function lgResume(ws, acc, re) {
+  const i = lg.ps.findIndex(q => q.acc === acc && q.ws && q.ws !== ws), p = lg.ps[i];
+  if (!p) {
+    const last = lgLast.get(acc);
+    if (!last || Date.now() > last.until) return false;
+    lgLast.delete(acc); send(ws, last.msg); send(ws, { type: 'resumed', game: false }); return true;
+  }
+  const old = p.ws;
+  // re: 연결이 끊긴 화면이 자기 자리를 되찾는 중 · 아니면 멀쩡히 살아 있는 다른 창의 자리는 뺏지 않아요
+  if (!(re || p.gone || old.readyState !== 1 || Date.now() - (old.lastRx || 0) > 7000)) return false;
+  const m = [...lg.live].find(x => x.lg.includes(i));
+  clearTimeout(p.goneT); p.gone = 0; lgUnwatch(old); delete old.lg; old.room = null;
+  p.ws = ws; ws.lg = true;
+  try { old.close(4000, 'moved'); } catch (e) {}
+  if (lg.round < 0) { lgLobby(); send(ws, { type: 'resumed', game: false }); return true; }
+  if (m) {
+    const k = m.lg.indexOf(i), sl = m.slots[k], g = m.game;
+    sl.ws = ws; sl.gone = 0; ws.room = m; ws.slot = k;
+    send(ws, { type: 'joined', code: m.code, you: k }); send(ws, snapshot(m));
+    send(ws, { type: 'resumed', game: true });
+    if (g.phase === 'augment' && g.offers && g.offers[k] && g.offers[k].length && !g.picks[k])   // 증강을 고르던 중이었으면 선택 화면을 다시 보내요
+      send(ws, { type: 'augment', rr: g.rr[k], glx: g.glx ? g.glx[k] : null, offers: g.offers[k], cap: advCap(g), lvs: g.offers[k].map(id => FAUG.levelOf(g.players[k].aug, id) + 1), left: Math.max(1000, g.augEnd - Date.now()), why: g.augWhy, round: g.chaosRound || 0, n: g.pickers.length, who: g.pickers });
+    if (g.winner === -1) toRoom(m, { type: 'note', msg: `${p.name} 님이 다시 연결됐어요` });
+  } else {
+    send(ws, { type: 'resumed', game: false });
+    if (lg.added && p.resMsg) send(ws, p.resMsg);
+    else if (!lg.matches.length && p.vsMsg) send(ws, p.vsMsg);
+    else lgFreeWatch();
+  }
+  if (lg.matches) lgBoard();
+  return true;
+}
 function lgLobby() {   // 대기 화면은 일반 멀티 대기실과 똑같은 모양의 'room' 메시지로 보내요 (자리만 10개)
-  const seat = f => Array.from({ length: LG_MAX }, (_, i) => (lg.ps[i] ? f(lg.ps[i], i) : null)), h = lg.ps.findIndex(q => q.ws);
+  const seat = f => Array.from({ length: LG_MAX }, (_, i) => (lg.ps[i] ? f(lg.ps[i], i) : null)), h = lgHost();
   const msg = { type: 'room', league: true, code: 'LEAGUE', host: h, mapId: lg.mapId || 0, mode: 'ffa', team: false, solo: false, wave: 0, priv: false, bots: seat(() => null), teams: seat(() => 0), tanks: seat(p => p.tank), names: seat(p => p.name), icons: seat(p => p.icon), ready: seat((p, i) => i === h || p.ready) };
   lg.ps.forEach((p, i) => { if (p.ws) { send(p.ws, { type: 'joined', code: 'LEAGUE', you: i }); send(p.ws, msg); } });
 }
@@ -2670,78 +2717,203 @@ function lgPairs(n, round) {   // 원탁 방식: 한 자리를 고정하고 돌�
   const rest = a.slice(1), k = round % rest.length, ring = [a[0], ...rest.slice(k), ...rest.slice(0, k)];
   return Array.from({ length: a.length / 2 }, (_, j) => [ring[j], ring[a.length - 1 - j]]);
 }
+function lgGroups(ids) {   // 💣 최대 5명씩, 인원이 고르게 나뉘게 (6명 → 3·3, 9명 → 5·4)
+  const a = lgShuffle(ids), n = Math.ceil(a.length / LG_GROUP_MAX);
+  return Array.from({ length: n }, (_, k) => a.filter((_, i) => i % n === k));
+}
 function lgShuffle(list) {
   const a = list.slice();
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+// 👀 관전: 내 경기가 먼저 끝났거나 부전승이면, 아직 진행 중인 다른 경기를 봐요 (경기방의 watch 에 넣으면 toRoom 이 같이 보내 줘요)
+function lgUnwatch(ws) { lg.live.forEach(m => m.watch.delete(ws)); }
+function lgWatch(ws, m) {
+  lgUnwatch(ws); m.watch.add(ws);
+  const spare = m.slots.indexOf(null);   // 관전자는 그 경기의 빈자리 번호를 받아요 (빈자리가 없으면 -1)
+  send(ws, { type: 'joined', code: m.code, you: spare, watch: m.code });
+  send(ws, snapshot(m));
+}
+function lgFreeWatch() {   // 경기가 없는 사람은 진행 중인 경기를 자동으로 관전해요
+  const live = [...lg.live].filter(m => m.game && m.game.winner === -1);
+  if (live.length) lg.ps.forEach(p => { if (p.ws && !p.ws.room && !live.some(m => m.watch.has(p.ws))) lgWatch(p.ws, live[0]); });
+}
+// 📊 점수판: 리그 순위 + 이번 라운드 경기 현황 (바뀔 때마다 모두에게 보내요)
+function lgBoard() {
+  const list = lg.matches || [];
+  const rows = lg.ps.map((p, i) => {
+    const mt = list.find(x => x.ids.includes(i)), done = !mt || mt.done, gain = done && !lg.tie ? lg.gain[i] : null;
+    const state = !p.ws ? 'left' : lg.added ? 'end' : p.gone ? 'away' : !mt ? (lg.tie ? 'wait' : 'bye') : mt.done ? 'done' : 'play';
+    return { name: p.name, icon: p.icon, pts: p.pts + (lg.added ? 0 : gain || 0), tb: p.tb || 0, gain, state };
+  });
+  const matches = list.map(x => ({ id: x.id, sides: x.sides, done: x.done, win: x.win }));
+  lg.ps.forEach((p, i) => p.ws && send(p.ws, { type: 'league', board: { you: i, round: lg.round + 1, total: LG_MODES.length, mode: lg.tie ? 'ffa' : lg.modes[lg.round], tie: !!lg.tie, rows, matches } }));
+}
 function lgRound() {   // ① 새 대진을 보여주는 화면 → ② LG_VS_MS 뒤에 경기 시작
-  lg.round++; lg.gain = lg.ps.map(() => 0); lg.live.clear();
+  lg.round++; lg.gain = lg.ps.map(() => 0); lg.live.clear(); lg.matches = []; lg.added = false;
   if (lg.round === 0) lg.modes = lgShuffle(LG_MODES);   // 🎲 리그마다 종목 순서를 새로 섞어요 (한 리그 안에서는 종목마다 한 번씩)
-  const now = lg, pairs = lgPairs(lg.ps.length, lg.round);
+  const now = lg, ffa = lg.modes[lg.round] === 'bomb', pairs = ffa ? [] : lgPairs(lg.ps.length, lg.round);
   let list = pairs.map(pr => pr.slice().sort((a, b) => (a < 0) - (b < 0)));   // 부전승(-1)은 뒤에
   const real = list.filter(pr => pr[0] >= 0 && pr[1] >= 0);
-  lg.team = real.length >= 2 && (lg.modes[lg.round] === 'team' || Math.random() < LG_TEAM_CHANCE);
+  if (ffa) list = lgGroups(lg.ps.map((p, i) => i).filter(i => lg.ps[i].ws));   // 폭탄 돌리기는 1:1 대신 조별 개인전 (팀전 없음)
+  lg.team = !ffa && real.length >= 2 && (lg.modes[lg.round] === 'team' || Math.random() < LG_TEAM_CHANCE);
   if (lg.team) {   // 1:1 대진 두 개를 묶어 2:2 (남는 대진은 1:1 · 부전승은 그대로)
     const rest = list.filter(pr => !real.includes(pr)), duo = [];
     while (real.length >= 2) duo.push([real.shift(), real.shift()]);
     list = duo.concat(real, rest);
   }
+  const modeOf = i => { const mine = list.find(pr => pr.flat().includes(i)); return lg.modes[lg.round] === 'team' && !Array.isArray(mine[0]) ? 'ffa' : lg.modes[lg.round]; };
+  lg.ps.forEach((p, i) => { p.roundTank = lgTank(p, ffa ? lg.modes[lg.round] : modeOf(i)); });
+  const tanks = lg.ps.map(p => p.roundTank);
   lg.ps.forEach((p, i) => {
+    if (ffa) {
+      const group = list.find(g => g.includes(i));
+      if (!group) return;   // 이미 나간 사람
+      p.foe = group.filter(j => j !== i);
+      if (p.ws) send(p.ws, p.vsMsg = { type: 'league', vs: { ffa: true, round: lg.round + 1, total: LG_MODES.length, mode: lg.modes[lg.round], team: false, mate: null, you: i, foe: p.foe, tanks, prev: -1, names: lg.ps.map(q => q.name), pts: lg.ps.map(q => q.pts), pairs: list } });
+      return;
+    }
     const mine = list.find(pr => pr.flat().includes(i)), k = [mine[0]].flat().includes(i) ? 0 : 1, foe = mine[1 - k], prev = p.foe;
     const mate = Array.isArray(mine[k]) ? mine[k].find(j => j !== i) : null;
     p.foe = foe;
-    if (p.ws) send(p.ws, { type: 'league', vs: { round: lg.round + 1, total: LG_MODES.length, mode: lg.modes[lg.round] === 'team' && !Array.isArray(mine[k]) ? 'ffa' : lg.modes[lg.round], team: Array.isArray(mine[k]), mate, you: i, foe, prev: prev === undefined ? null : prev, names: lg.ps.map(q => q.name), pts: lg.ps.map(q => q.pts), pairs: list } });
+    if (p.ws) send(p.ws, p.vsMsg = { type: 'league', vs: { round: lg.round + 1, total: LG_MODES.length, mode: lg.modes[lg.round] === 'team' && !Array.isArray(mine[k]) ? 'ffa' : lg.modes[lg.round], team: Array.isArray(mine[k]), mate, you: i, foe, tanks, prev: prev === undefined ? null : prev, names: lg.ps.map(q => q.name), pts: lg.ps.map(q => q.pts), pairs: list } });
   });
-  setTimeout(() => { if (lg === now) lgStart(list); }, LG_VS_MS);
+  setTimeout(() => { if (lg === now) (ffa ? lgGroupStart : lgStart)(list); }, LG_VS_MS);
+}
+// ⚔️ 순위 결정전: 1~3위 안에 동점이 있으면, 동점자끼리 일반전(개인전)으로 순위를 가려요
+const LG_TIE_MAX = 3;   // 무승부가 이어질 때 끝없이 반복하지 않게, 최대 3번까지만 (그 뒤에는 공동 순위)
+function lgTies() {
+  const sorted = lg.ps.map((p, i) => i).sort((a, b) => lg.ps[b].pts - lg.ps[a].pts || (lg.ps[b].tb || 0) - (lg.ps[a].tb || 0));
+  const same = (a, b) => lg.ps[a].pts === lg.ps[b].pts && (lg.ps[a].tb || 0) === (lg.ps[b].tb || 0), out = [];
+  for (let s = 0, e; s < sorted.length && s < 3; s = e) {
+    for (e = s + 1; e < sorted.length && same(sorted[s], sorted[e]); e++);
+    const g = sorted.slice(s, e).filter(i => lg.ps[i].ws);
+    if (g.length > 1) out.push(g);
+  }
+  return out;
+}
+function lgTieRound() {
+  lg.tieNo = (lg.tieNo || 0) + 1; lg.tie = true; lg.live.clear(); lg.matches = []; lg.added = false; lg.gain = lg.ps.map(() => 0);
+  const now = lg, groups = [];
+  lgTies().forEach(g => { for (let k = 0; k < g.length; k += MAX) { const c = g.slice(k, k + MAX); if (c.length > 1) groups.push(c); } });   // 한 방 자리보다 많으면 나눠서 치러요
+  if (!groups.length) return lgResult();
+  lg.ps.forEach(p => { p.roundTank = lgTank(p, 'ffa'); });
+  const tanks = lg.ps.map(p => p.roundTank);
+  groups.forEach(g => g.forEach(i => {
+    const p = lg.ps[i], others = g.filter(j => j !== i), foe = others.length > 1 ? others : others[0];
+    if (p.ws) send(p.ws, p.vsMsg = { type: 'league', vs: { tie: true, round: LG_MODES.length, total: LG_MODES.length, mode: 'ffa', team: false, mate: null, you: i, foe, tanks, prev: -1, names: lg.ps.map(q => q.name), pts: lg.ps.map(q => q.pts), pairs: [g.length === 2 ? g : [g[0], g.slice(1)]] } });
+  }));
+  setTimeout(() => { if (lg === now) lgTieStart(groups); }, LG_VS_MS);
+}
+function lgTieStart(groups) {
+  groups.forEach((group, j) => {
+    const here = group.filter(i => lg.ps[i].ws);
+    if (here.length < 2) return;
+    const m = { code: 'LGT' + lg.tieNo + j, slots: Array(MAX).fill(null), mapId: lg.mapId || 0, mode: 'ffa', game: null, lg: here, teamOn: false, tie: true, watch: new Set() };
+    here.forEach((i, k) => { const p = lg.ps[i]; m.slots[k] = { ws: p.ws, name: p.name, icon: p.icon, team: 0, tank: p.roundTank, acc: null, gone: p.gone }; p.ws.room = m; p.ws.slot = k; send(p.ws, { type: 'joined', code: m.code, you: k }); });
+    lg.live.add(m); newGame(m); toRoom(m, snapshot(m));
+    lg.matches.push({ id: m.code, ids: here, sides: here.map(i => [lg.ps[i].name]), done: false, win: -1 });
+  });
+  if (!lg.live.size) return lgResult();
+  lgFreeWatch(); lgBoard();
+}
+function lgTank(p, mode) {
+  if (mode === 'glitch') return 'basic';   // ⚠ 시스템:오류는 모두 기본 탱크
+  if (FIXED_TANK[mode]) return FIXED_TANK[mode];   // 레이저 모드는 레이저, 폭탄 돌리기는 기본 탱크
+  const pool = mode === 'zero' ? KINDS.filter(k => !ZERO_NO_TANKS.includes(k)) : KINDS;
+  return p.tank === 'random' || !tankOk(mode, p.tank) ? pool[Math.floor(Math.random() * pool.length)] : p.tank;
 }
 function lgStart(pairs) {
   pairs.forEach((pair, j) => {
     const duo = Array.isArray(pair[0]), sides = pair.map(x => [x].flat().filter(i => i >= 0 && lg.ps[i].ws));
     const here = sides.flat();
     if (!sides[0].length || !sides[1].length) { here.forEach(i => { lg.gain[i] = 5; }); return; }   // 상대가 없으면 부전승 (+5점)
-    const m = { code: 'LG' + lg.round + j, slots: Array(MAX).fill(null), mapId: lg.mapId || 0, mode: duo || lg.modes[lg.round] !== 'team' ? lg.modes[lg.round] : 'ffa', game: null, lg: here, teamOn: duo, side: here.map(i => (sides[0].includes(i) ? 0 : 1)) };
-    here.forEach((i, k) => { const p = lg.ps[i]; m.slots[k] = { ws: p.ws, name: p.name, icon: p.icon, team: m.side[k], tank: tankOk(m.mode, p.tank) ? p.tank : 'random', acc: null }; p.ws.room = m; p.ws.slot = k; send(p.ws, { type: 'joined', code: m.code, you: k }); });
+    const m = { code: 'LG' + lg.round + j, slots: Array(MAX).fill(null), mapId: lg.mapId || 0, mode: duo || lg.modes[lg.round] !== 'team' ? lg.modes[lg.round] : 'ffa', game: null, lg: here, teamOn: duo, side: here.map(i => (sides[0].includes(i) ? 0 : 1)), watch: new Set() };
+    here.forEach((i, k) => { const p = lg.ps[i]; m.slots[k] = { ws: p.ws, name: p.name, icon: p.icon, team: m.side[k], tank: p.roundTank || lgTank(p, m.mode), acc: null, gone: p.gone }; p.ws.room = m; p.ws.slot = k; send(p.ws, { type: 'joined', code: m.code, you: k }); });
     lg.live.add(m); newGame(m); toRoom(m, snapshot(m));
+    lg.matches.push({ id: m.code, ids: here, sides: sides.map(s => s.map(i => lg.ps[i].name)), done: false, win: -1 });
   });
-  if (!lg.live.size) lgResult();
+  if (!lg.live.size) return lgResult();
+  lgFreeWatch(); lgBoard();
+}
+function lgGroupStart(groups) {   // 💣 조별 개인전: 한 사람이 한 편
+  groups.forEach((group, j) => {
+    const here = group.filter(i => lg.ps[i].ws);
+    if (here.length < 2) { here.forEach(i => { lg.gain[i] = 5; }); return; }
+    const m = { code: 'LG' + lg.round + j, slots: Array(MAX).fill(null), mapId: lg.mapId || 0, mode: lg.modes[lg.round], game: null, lg: here, group: true, teamOn: false, side: here.map((_, k) => k), watch: new Set() };
+    here.forEach((i, k) => { const p = lg.ps[i]; m.slots[k] = { ws: p.ws, name: p.name, icon: p.icon, team: 0, tank: p.roundTank || lgTank(p, m.mode), acc: null, gone: p.gone }; p.ws.room = m; p.ws.slot = k; send(p.ws, { type: 'joined', code: m.code, you: k }); });
+    lg.live.add(m); newGame(m); toRoom(m, snapshot(m));
+    lg.matches.push({ id: m.code, ids: here, sides: here.map(i => [lg.ps[i].name]), done: false, win: -1 });
+  });
+  if (!lg.live.size) return lgResult();
+  lgFreeWatch(); lgBoard();
 }
 function lgMatchEnd(m, g) {
   if (!lg.live.has(m)) return;
-  m.lg.forEach((i, k) => { lg.gain[i] = g.winner === -2 ? 5 : (g.team ? g.winTeam === m.side[k] : g.winner === k) ? 10 : 1; });
+  if (m.tie) {   // 결정전: 점수는 그대로 두고, 오래 버틴 순서만 기록해요 (무승부면 다시 치러요)
+    if (g.winner !== -2) {
+      const order = [...new Set([g.winner, ...(g.deadOrder || []).slice().reverse()])].filter(k => k >= 0);
+      m.lg.forEach((i, k) => { const at = order.indexOf(k); lg.tbGain[i] = at < 0 ? 0 : m.lg.length - at; });
+    }
+  } else if (m.group && g.winner !== -2) {   // 오래 버틴 순서대로 10 · 8 · 6 · 4 · 2점
+    const order = [...new Set([g.winner, ...(g.deadOrder || []).slice().reverse()])];
+    m.lg.forEach((i, k) => { const at = order.indexOf(k); lg.gain[i] = LG_GROUP_PTS[at < 0 ? order.length : at] || 2; });
+  } else m.lg.forEach((i, k) => { lg.gain[i] = g.winner === -2 ? 5 : (g.team ? g.winTeam === m.side[k] : g.winner === k) ? 10 : 1; });
+  const mt = lg.matches.find(x => x.id === m.code);
+  if (mt && !mt.done) {   // 점수판: 이긴 쪽 번호 (무승부는 -1)
+    mt.done = true;
+    if (g.winner !== -2) mt.win = m.tie ? m.lg.indexOf(m.lg[g.winner]) : g.team ? g.winTeam : m.side[g.winner];
+    lgBoard();
+  }
   setTimeout(() => {   // 마지막 포탄 연출을 본 뒤에 정리해요
     if (!lg.live.delete(m)) return;
     clearInterval(g.burnTimer); clearTimeout(g.busyTimer);
     m.lg.forEach(i => { const w = lg.ps[i] && lg.ps[i].ws; if (w && w.room === m) w.room = null; });
-    if (!lg.live.size) lgResult();
+    if (!lg.live.size) lgResult(); else lgFreeWatch();   // 내 경기 · 보던 경기가 끝나면 남은 경기를 관전해요
   }, LG_END_MS);
 }
 function lgResult() {
-  const final = lg.round >= LG_MODES.length - 1 || lg.ps.filter(p => p.ws).length < 2;
-  const cs = lg.ps.map((p, i) => { const was = p.pts; p.pts += lg.gain[i]; return { lo: lg.gain[i], was, tot: p.pts }; });
-  lg.ps.forEach((p, i) => p.ws && send(p.ws, { type: 'league', you: i, final, title: `${lg.round + 1}/${LG_MODES.length} 라운드`, players: lg.ps.map(q => ({ name: q.name })), cs }));
+  const last = lg.round >= LG_MODES.length - 1 || lg.ps.filter(p => p.ws).length < 2, wasTie = !!lg.tie;
+  const cs = lg.ps.map((p, i) => {
+    const was = p.pts, wasTb = p.tb || 0, gain = wasTie ? 0 : lg.gain[i];
+    p.pts += gain; if (wasTie) p.tb = wasTb * 100 + ((lg.tbGain || {})[i] || 0);   // 먼저 가린 순위는 뒤 결정전에서도 유지돼요
+    return { lo: wasTie ? null : gain, was, tot: p.pts, wasTb, tb: p.tb || 0 };
+  });
+  lg.tbGain = {}; lg.added = true; lgBoard();
+  const tie = last && (lg.tieNo || 0) < LG_TIE_MAX && lgTies().length > 0, final = last && !tie;
+  const title = tie ? '동점 · 곧 순위 결정전' : wasTie ? '순위 결정전' : `${lg.round + 1}/${LG_MODES.length} 라운드`;
+  lg.ps.forEach((p, i) => {
+    if (!p.ws) return;
+    send(p.ws, p.resMsg = { type: 'league', you: i, final, title, players: lg.ps.map(q => ({ name: q.name })), cs });
+    if (final && p.gone) { lgLast.set(p.acc, { msg: p.resMsg, until: Date.now() + 60000 }); setTimeout(() => { const x = lgLast.get(p.acc); if (x && Date.now() >= x.until) lgLast.delete(p.acc); }, 61000); }
+  });
   if (final) { lg.ps.forEach(p => p.ws && delete p.ws.lg); lg = { ps: [], round: -1, live: new Set() }; return; }
-  const now = lg; setTimeout(() => { if (lg === now) lgRound(); }, LG_BOARD_MS);
+  const now = lg; setTimeout(() => { if (lg === now) (tie ? lgTieRound : lgRound)(); }, LG_BOARD_MS);
 }
 function lgLeave(ws) {
   const p = lg.ps.find(q => q.ws === ws), m = ws.room; delete ws.lg; ws.room = null;
   if (!p) return;
-  p.ws = null;
+  p.ws = null; lgUnwatch(ws);
   if (m && m.lg && m.game) { m.slots[ws.slot] = null; dropFromGame(m, ws.slot); }
   if (lg.round < 0) { lg.ps = lg.ps.filter(q => q.ws); lgLobby(); }
   else if (!lg.ps.some(q => q.ws)) lg = { ps: [], round: -1, live: new Set() };
+  else if (lg.matches) lgBoard();
 }
 function lgMessage(ws, m) {
   if (m.op === 'join' && !ws.room && !ws.lg) {
     if (lg.round >= 0 || lg.ps.length >= LG_MAX) return send(ws, { type: 'error', msg: '리그가 진행 중이거나 가득 찼어요' });
     const name = String(m.name || '').replace(/[<>&"']/g, '').trim().slice(0, 12) || '선수' + (lg.ps.length + 1);
     const icon = ICONS.includes(fixIcon(m.icon)) ? fixIcon(m.icon) : ICONS[0];
-    ws.lg = true; lg.ps.push({ ws, name, icon, tank: 'basic', ready: false, pts: 0 }); lgLobby();
+    ws.lg = true; lg.ps.push({ ws, acc: ws.acc && ws.acc.id, gone: 0, name, icon, tank: 'basic', ready: false, pts: 0 }); lgLobby();
   } else if (m.op === 'leave' && ws.lg) lgLeave(ws);
+  else if (m.op === 'watch' && ws.lg && !ws.room) {   // 점수판에서 고른 경기 관전 (내 경기가 끝난 사람만)
+    const t = [...lg.live].find(x => x.code === m.id && x.game && x.game.winner === -1);
+    if (t) lgWatch(ws, t);
+  }
 }
 
 function lgRoomMsg(ws, m) {   // 리그 대기실의 탱크 · 맵 · 준비 · 시작
-  const i = lg.ps.findIndex(q => q.ws === ws), p = lg.ps[i], isHost = i === lg.ps.findIndex(q => q.ws);
+  const i = lg.ps.findIndex(q => q.ws === ws), p = lg.ps[i], isHost = i === lgHost();
   if (!p) return;
   if (m.type === 'tank' && isTank(m.kind)) p.tank = m.kind;
   else if (m.type === 'map' && isHost) lg.mapId = Math.max(0, Math.min(RANDOM_MAP, (+m.id) | 0));
@@ -3636,8 +3808,8 @@ setInterval(() => wss.clients.forEach(c => { if (c.isAlive === false) return c.t
 
 // ===== 다시 접속: 연결이 끊겨 맡아 둔 자리(또는 죽은 연결이 아직 쥐고 있는 자리)를 새 연결로 넘겨줘요 =====
 const GRACE_MS = 45000;
-function resumeSeat(ws, a) {
-  if (ws.room) return;
+function resumeSeat(ws, a, re) {
+  if (ws.room || ws.lg || lgResume(ws, a.id, re)) return;
   for (const r of rooms.values()) {
     if (r.dead || r.tour || r.parent || r.lg) continue;
     const i = r.slots.findIndex(s => s && !s.bot && s.acc === a.id && s.ws !== ws);
@@ -3665,7 +3837,7 @@ function helloMsg(ws, m) {
   }
   ws.acc = { id };
   send(ws, { type: 'session', token });
-  resumeSeat(ws, ws.acc);
+  resumeSeat(ws, ws.acc, !!m.re);
 }
 
 // ===== 보안 집계: 막은 일의 횟수를 모아서 10분마다 한 줄로 남겨요 (갑자기 늘면 공격이 들어온 거예요) =====
@@ -3805,7 +3977,7 @@ wss.on('connection', (ws, req) => {
     } else if (r && m.type === 'teamon' && !r.game && !r.bo && !r.sq && !r.solo && ws.slot === host(r) && TEAMABLE.includes(r.mode)) {   // 방장이 팀전 켜기 / 끄기
       r.teamOn = !!m.on; toRoom(r, roomMsg(r)); pushList();
     } else if (r && m.type === 'mode' && !r.game && !r.bo && !r.sq && !r.solo && ws.slot === host(r)) {
-      const nm = ['team', 'escalation', 'laser', 'sniper', 'tournament', 'chaos', 'zero', 'bull', 'bo3', 'mirror', 'banpick', 'squad', 'bomb', 'disaster', 'ap', 'cosmic', 'glitch', 'brawl', 'custom'].includes(m.mode) ? m.mode : 'ffa';
+      const nm = ['team', 'escalation', 'laser', 'sniper', 'tournament', 'chaos', 'bull', 'bo3', 'mirror', 'banpick', 'squad', 'bomb', 'disaster', 'ap', 'cosmic', 'glitch', 'brawl', 'custom'].includes(m.mode) ? m.mode : 'ffa';
       if (TWO_MODES.includes(nm) && count(r) > 2) return send(ws, { type: 'error', msg: TWO_MSG });
       const wasTeam = r.mode === 'team'; r.mode = nm;
       if (!TEAMABLE.includes(nm)) r.teamOn = false; else if (wasTeam) r.teamOn = true;   // 팀전에서 BO5 · 드래프트 · 카오스로 바꾸면 팀 구성을 그대로 이어가요
@@ -3900,6 +4072,7 @@ wss.on('connection', (ws, req) => {
   };
 
   ws.on('close', () => {   // 잠깐 끊긴 거면 자리를 GRACE_MS 동안 맡아 둬요 (같은 계정으로 다시 접속하면 그대로 이어서 해요)
+    if (ws.lg) return lgDrop(ws);   // 챌린지 리그
     const r = ws.room, sl = r && r.slots[ws.slot];
     if (r && sl && sl.ws === ws && !sl.bot && sl.acc && !r.tour && !r.parent && rooms.has(r.code)) {
       sl.gone = Date.now(); clearTimeout(sl.goneT);
